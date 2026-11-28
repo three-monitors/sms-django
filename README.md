@@ -208,3 +208,16 @@ pytest tests/test_api_auth.py -v
 ```bash
 cd D:\elearning\sms-django
 pip freeze > requirements.txt
+```
+
+## Безпека
+
+Проєкт налаштований згідно з рекомендаціями Django для Production:
+
+- CSRF-захист у всіх формах
+- Секрети зберігаються в `.env` файлі (не в git)
+- Production-налаштування активуються при `DEBUG=0`
+- Захист від SQL Injection через Django ORM
+- Secure cookies та HTTPS перенаправлення
+
+Детальніше в `SECURITY_REPORT.md`.

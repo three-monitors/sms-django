@@ -18,6 +18,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from .serializers import ClientSerializer, ServiceSerializer, OrderSerializer, InventorySerializer
 from django_filters import rest_framework as filters
+from drf_spectacular.utils import extend_schema
 
 
 def home(request):
@@ -525,6 +526,19 @@ class OrderListAPI(APIView):
 class StatisticsAPI(APIView):
     """API для статистики"""
 
+    @extend_schema(
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'clients': {'type': 'integer'},
+                    'services': {'type': 'integer'},
+                    'orders': {'type': 'integer'},
+                    'inventory': {'type': 'integer'},
+                }
+            }
+        }
+    )
     def get(self, request):
         """Отримати статистику"""
         from .models import Client, Service, Inventory

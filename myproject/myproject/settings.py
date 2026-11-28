@@ -10,7 +10,12 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+from dotenv import load_dotenv
+
+# Завантаження змінних середовища з .env
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,13 +25,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-_vnc)6umahp23f^qb1e+l9ce7cpt2@6!*0(g_ph$a&%fez!ju)'
+# Security settings
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "false").lower() in {
+    "1", "true", "yes", "on"
+}
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS").split(',')
 
 # Application definition
 
@@ -50,12 +57,15 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Налаштування безпеки (HTTPS, HSTS, SSL redirect)
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    # CSRF-атаки (підроблені міжсайтові запити)
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Clickjacking (відображення сайту в iframe на інших сайтах)
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -133,11 +143,23 @@ STATICFILES_DIRS = [
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'EMAIL_HOST': 'smtp.gmail.com',
+            'EMAIL_PORT': 587,
+            'EMAIL_USE_TLS': True,
+            'EMAIL_HOST_USER': os.environ.get('EMAIL_HOST_USER'),
+            'EMAIL_HOST_PASSWORD': os.environ.get('EMAIL_HOST_PASSWORD'),
+        },
+    }
 
 # Auth settings
 LOGIN_URL = "login"
@@ -163,3 +185,24 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
+
+# Production security settings
+if not DEBUG:
+    # Cookie сесії передається лише через HTTPS
+    SESSION_COOKIE_SECURE = True
+    # JavaScript не може прочитати cookie сесії (захищає від XSS)
+    SESSION_COOKIE_HTTPONLY = True
+    # CSRF-токен передається лише через HTTPS
+    CSRF_COOKIE_SECURE = True
+    # Автоматичне перенаправлення HTTP-запитів на HTTPS
+    SECURE_SSL_REDIRECT = True
+    # Браузер запам'ятовує, що сайт потрібно відкривати тільки через HTTPS
+    SECURE_HSTS_SECONDS = 3600
+    # Дозволяє додати домен до preload-списку браузерів, не обов’язковий для роботи HTTPS
+    # SECURE_HSTS_PRELOAD = True
+    # HSTS застосовується до всіх піддоменів
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # Вмикає браузерний фільтр XSS
+    SECURE_BROWSER_XSS_FILTER = True
+    # Забороняє браузеру вгадувати MIME-типи файлів
+    SECURE_CONTENT_TYPE_NOSNIFF = True

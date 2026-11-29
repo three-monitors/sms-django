@@ -40,7 +40,17 @@ def home(request):
 
 def clients_list(request):
     """Список клієнтів"""
-    clients = Client.objects.all()
+    search_term = request.GET.get('search', '')
+    if search_term:
+        clients = Client.objects.filter(
+            name__icontains=search_term
+        ) | Client.objects.filter(
+            email__icontains=search_term
+        ) | Client.objects.filter(
+            phone__icontains=search_term
+        )
+    else:
+        clients = Client.objects.all().order_by('name')
 
     context = {
         "title": "Клієнти",
@@ -102,7 +112,11 @@ def client_orders(request, client_id):
 
 def services_list(request):
     """Список послуг"""
-    services = Service.objects.all()
+    service_name = request.GET.get('search', '')
+    if service_name:
+        services = Service.objects.filter(name__icontains=service_name)
+    else:
+        services = Service.objects.all().order_by('name')
 
     context = {
         "title": "Послуги",
@@ -255,7 +269,7 @@ def order_delete(request, order_id):
 
 def inventory_list(request):
     """Список інвентарю"""
-    inventory = Inventory.objects.all()
+    inventory = Inventory.objects.all().order_by('name')
 
     context = {
         "title": "Інвентар",

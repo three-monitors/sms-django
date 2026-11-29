@@ -19,29 +19,33 @@
     </div>
     <a href="{% url 'service_create' %}" class="status-button add-button">+ Додати послугу</a>
     {% if services %}
-        <table>
-            <tr>
-                <th>ID</th>
-                <th>Назва</th>
-                <th>Опис</th>
-                <th>Ціна, грн.</th>
-                <th>Тривалість, хв.</th>
-                <th>Дії</th>
-            </tr>
-            {% for service in services %}
+        <table class="sortable">
+            <thead>
                 <tr>
-                    <td>{{ service.id }}</td>
-                    <td>{{ service.name }}</td>
-                    <td>{{ service.description|default:"Немає опису" }}</td>
-                    <td>{{ service.price|floatformat:2 }}</td>
-                    <td>{{ service.duration_formatted }}</td>
-                    <td>
-                        <a href="{% url 'service_detail' service.id %}">Переглянути</a> |
-                        <a href="{% url 'service_update' service.id %}">Редагувати</a> |
-                        <a href="{% url 'service_delete' service.id %}">Видалити</a>
-                    </td>
+                    <th>ID</th>
+                    <th>Назва</th>
+                    <th>Опис</th>
+                    <th>Ціна, грн.</th>
+                    <th>Тривалість, хв.</th>
+                    <th>Дії</th>
                 </tr>
-            {% endfor %}
+            </thead>
+            <tbody>
+                {% for service in services %}
+                    <tr>
+                        <td>{{ service.id }}</td>
+                        <td>{{ service.name }}</td>
+                        <td>{{ service.description|default:"Немає опису" }}</td>
+                        <td>{{ service.price|floatformat:2 }}</td>
+                        <td>{{ service.duration_formatted }}</td>
+                        <td>
+                            <a href="{% url 'service_detail' service.id %}">Переглянути</a> |
+                            <a href="{% url 'service_update' service.id %}">Редагувати</a> |
+                            <a href="{% url 'service_delete' service.id %}">Видалити</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
         </table>
     {% else %}
         <p>Немає послуг.</p>

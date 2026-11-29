@@ -221,3 +221,31 @@ pip freeze > requirements.txt
 - Secure cookies та HTTPS перенаправлення
 
 Детальніше в `SECURITY_REPORT.md`.
+
+
+## Production Deploy
+
+### Підготовка до Production
+
+Проєкт налаштований для розгортання в Production:
+
+- Секрети зберігаються в `.env` файлі
+- DEBUG вимкнено при `DEBUG=0`
+- Static files збираються через `collectstatic`
+- Production-налаштування безпеки активуються при `DEBUG=0`
+
+### Команди
+
+```bash
+# Збір статичних файлів
+python manage.py collectstatic
+
+# Перевірка готовності до Production
+python manage.py check --deploy
+
+# Запуск через Gunicorn (Linux/Mac)
+gunicorn myproject.wsgi:application --bind 0.0.0.0:8000
+
+# Запуск через waitress (Windows)
+pip install waitress
+waitress-serve --port=8000 myproject.wsgi:application

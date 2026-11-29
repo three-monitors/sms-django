@@ -33,26 +33,30 @@
 
     {% if recent_orders %}
         <h2>Останні замовлення</h2>
-        <table>
-            <tr>
-                <th>Клієнт</th>
-                <th>Послуга</th>
-                <th>Статус</th>
-                <th>Сума, грн.</th>
-            </tr>
-            {% for order in recent_orders %}
+        <table class="sortable">
+            <thead>
                 <tr>
-                    <td>{{ order.client.name }}</td>
-                    <td>
-                        {% for service in order.service.all %}
-                            {{ service.name }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            Немає послуг
-                        {% endfor %}
-                    </td>
-                    <td>{{ order.get_status_display }}</td>
-                    <td>{{ order.total_price|floatformat:2 }}</td>
+                    <th>Клієнт</th>
+                    <th>Послуга</th>
+                    <th>Статус</th>
+                    <th>Сума, грн.</th>
                 </tr>
+            </thead>
+            {% for order in recent_orders %}
+                <tbody>
+                    <tr>
+                        <td>{{ order.client.name }}</td>
+                        <td>
+                            {% for service in order.service.all %}
+                                {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                Немає послуг
+                            {% endfor %}
+                        </td>
+                        <td>{{ order.get_status_display }}</td>
+                        <td>{{ order.total_price|floatformat:2 }}</td>
+                    </tr>
+                </tbody>
             {% endfor %}
         </table>
     {% else %}

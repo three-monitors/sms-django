@@ -12,29 +12,33 @@
            {% if not status %}aria-current="page"{% endif %}>Замовлення клієнта</a>
     </div>
     {% if orders %}
-        <table>
-            <tr>
-                <th>ID</th>
-                <th>Послуга</th>
-                <th>Статус</th>
-                <th>Ціна, грн.</th>
-                <th>Дата</th>
-            </tr>
-            {% for order in orders %}
+        <table class="sortable">
+            <thead>
                 <tr>
-                    <td>{{ order.id }}</td>
-                    <td>
-                        {% for service in order.service.all %}
-                            {{ service.name }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            Немає послуг
-                        {% endfor %}
-                    </td>
-                    <td>{{ order.get_status_display }}</td>
-                    <td>{{ order.total_price|floatformat:2 }}</td>
-                    <td>{{ order.date }}</td>
+                    <th>ID</th>
+                    <th>Послуга</th>
+                    <th>Статус</th>
+                    <th>Ціна, грн.</th>
+                    <th>Дата</th>
                 </tr>
-            {% endfor %}
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>
+                            {% for service in order.service.all %}
+                                {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                Немає послуг
+                            {% endfor %}
+                        </td>
+                        <td>{{ order.get_status_display }}</td>
+                        <td>{{ order.total_price|floatformat:2 }}</td>
+                        <td>{{ order.date }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
         </table>
     {% else %}
         <p>Немає замовлень.</p>

@@ -42,37 +42,41 @@
     <a href="{% url 'order_create' %}" class="status-button add-button">+ Нове замовлення</a>
 
     {% if orders %}
-        <table>
-            <tr>
-                <th>ID</th>
-                <th>Клієнт</th>
-                <th>Послуги</th>
-                <th>Статус</th>
-                <th>Ціна, грн.</th>
-                <th>Дата</th>
-                <th>Дія</th>
-            </tr>
-            {% for order in orders %}
+        <table class="sortable">
+            <thead>
                 <tr>
-                    <td>{{ order.id }}</td>
-                    <td>{{ order.client.name }}</td>
-                    <td>
-                        {% for service in order.service.all %}
-                            {{ service.name }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            Немає послуг
-                        {% endfor %}
-                    </td>
-                    <td>{{ order.get_status_display }}</td>
-                    <td>{{ order.total_price|floatformat:2 }}</td>
-                    <td>{{ order.date }}</td>
-                    <td>
-                        <a href="{% url 'order_detail' order.id %}">Переглянути</a> |
-                        <a href="{% url 'order_update' order.id %}">Редагувати</a> |
-                        <a href="{% url 'order_delete' order.id %}">Видалити</a>
-                    </td>
+                    <th>ID</th>
+                    <th>Клієнт</th>
+                    <th>Послуги</th>
+                    <th>Статус</th>
+                    <th>Ціна, грн.</th>
+                    <th>Дата</th>
+                    <th>Дія</th>
                 </tr>
-            {% endfor %}
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.client.name }}</td>
+                        <td>
+                            {% for service in order.service.all %}
+                                {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                Немає послуг
+                            {% endfor %}
+                        </td>
+                        <td>{{ order.get_status_display }}</td>
+                        <td>{{ order.total_price|floatformat:2 }}</td>
+                        <td>{{ order.date }}</td>
+                        <td>
+                            <a href="{% url 'order_detail' order.id %}">Переглянути</a> |
+                            <a href="{% url 'order_update' order.id %}">Редагувати</a> |
+                            <a href="{% url 'order_delete' order.id %}">Видалити</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
         </table>
     {% else %}
         <p>Немає замовлень.</p>

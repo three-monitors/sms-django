@@ -19,6 +19,8 @@ from rest_framework.permissions import IsAuthenticated
 from .serializers import ClientSerializer, ServiceSerializer, OrderSerializer, InventorySerializer
 from django_filters import rest_framework as filters
 from drf_spectacular.utils import extend_schema
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.http import HttpResponseForbidden
 
 
 def home(request):
@@ -38,9 +40,22 @@ def home(request):
     return render(request, "core/home.html", context)
 
 
+@login_required
 def clients_list(request):
     """Список клієнтів"""
-    clients = Client.objects.all()
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може бачити список клієнтів")
+    search_term = request.GET.get('search', '')
+    if search_term:
+        clients = Client.objects.filter(
+            name__icontains=search_term
+        ) | Client.objects.filter(
+            email__icontains=search_term
+        ) | Client.objects.filter(
+            phone__icontains=search_term
+        )
+    else:
+        clients = Client.objects.all().order_by('name')
 
     context = {
         "title": "Клієнти",
@@ -49,8 +64,11 @@ def clients_list(request):
     return render(request, "core/clients_list.html", context)
 
 
+@login_required
 def client_search(request):
     """Пошук клієнта за іменем, телефоном або email"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може здійснювати пошук клієнтів")
     search_term = request.GET.get('client_name', '').strip()
     if search_term:
         clients = Client.objects.filter(
@@ -71,8 +89,11 @@ def client_search(request):
     return render(request, "core/clients_list.html", context)
 
 
+@login_required
 def client_detail(request, client_id):
     """Деталі клієнта"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може бачити деталі клієнта")
     client = get_object_or_404(Client, id=client_id)
     orders = Order.objects.filter(client=client)
     orders_count = orders.count()
@@ -87,8 +108,11 @@ def client_detail(request, client_id):
     return render(request, "core/client_detail.html", context)
 
 
+@login_required
 def client_orders(request, client_id):
     """Усі замовлення конкретного клієнта"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може бачити замовлення клієнтів")
     client = get_object_or_404(Client, id=client_id)
     orders = Order.objects.filter(client=client).order_by("-id")
 
@@ -102,7 +126,11 @@ def client_orders(request, client_id):
 
 def services_list(request):
     """Список послуг"""
-    services = Service.objects.all()
+    service_name = request.GET.get('search', '')
+    if service_name:
+        services = Service.objects.filter(name__icontains=service_name)
+    else:
+        services = Service.objects.all().order_by('name')
 
     context = {
         "title": "Послуги",
@@ -138,8 +166,11 @@ def service_search(request):
     return render(request, "core/services_list.html", context)
 
 
+@login_required
 def orders_list(request):
     """Список замовлень з пошуком та фільтрацією за статусом"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може бачити замовлення")
     orders = Order.objects.all().order_by("-date", "-appointment_time", "-id")
 
     status = request.GET.get("status", "").strip()
@@ -159,8 +190,11 @@ def orders_list(request):
     return render(request, "core/orders_list.html", context)
 
 
+@login_required
 def orders_by_status(request, status):
     """Замовлення за статусом"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може бачити замовлення за статусом")
     filtered_orders = Order.objects.filter(status=status)
 
     context = {
@@ -171,9 +205,12 @@ def orders_by_status(request, status):
     return render(request, "core/orders_list.html", context)
 
 
+@login_required
 def order_detail(request, order_id):
     """Деталі замовлення"""
     order = get_object_or_404(Order, id=order_id)
+    if order.created_by != request.user and not request.user.is_staff:
+        return HttpResponseForbidden("Ви можете бачити тільки свої замовлення")
 
     context = {
         "title": f"Замовлення #{order_id}",
@@ -182,8 +219,11 @@ def order_detail(request, order_id):
     return render(request, "core/order_detail.html", context)
 
 
+@login_required
 def schedule(request):
     """Графік запису"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може бачити графік запису")
     orders = Order.objects.all().order_by("date", "appointment_time")
 
     context = {
@@ -218,9 +258,9 @@ def order_update(request, order_id):
     """Редагування замовлення"""
     order = get_object_or_404(Order, id=order_id)
 
-    # Перевірка: тільки автор або суперкористувач може редагувати
-    if order.created_by != request.user and not request.user.is_superuser:
-        return HttpResponse("Доступ заборонено", status=403)
+    # Автор, суперкористувач, менеджери або редактори можуть редагувати
+    if order.created_by != request.user and not request.user.is_staff:
+        return HttpResponseForbidden("Ви можете редагувати тільки свої замовлення")
 
     form = OrderForm(request.POST or None, instance=order)
 
@@ -237,9 +277,15 @@ def order_update(request, order_id):
     return render(request, "core/order_form.html", context)
 
 
+@login_required
+@user_passes_test(lambda u: u.groups.filter(name='Managers').exists() or u.is_superuser)
 def order_delete(request, order_id):
     """Видалення замовлення"""
     order = get_object_or_404(Order, id=order_id)
+
+    # Звичайний користувач може видаляти тільки свої замовлення
+    if order.created_by != request.user and not request.user.is_superuser and not request.user.groups.filter(name='Managers').exists():
+        return HttpResponseForbidden("Ви можете видаляти тільки свої замовлення")
 
     if request.method == "POST":
         order.delete()
@@ -253,9 +299,12 @@ def order_delete(request, order_id):
     return render(request, "core/order_confirm_delete.html", context)
 
 
+@login_required
 def inventory_list(request):
     """Список інвентарю"""
-    inventory = Inventory.objects.all()
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може бачити інвентар")
+    inventory = Inventory.objects.all().order_by('name')
 
     context = {
         "title": "Інвентар",
@@ -264,8 +313,11 @@ def inventory_list(request):
     return render(request, "core/inventory_list.html", context)
 
 
+@login_required
 def dashboard(request):
     """Дашборд зі статистикою"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може бачити дашборд")
     total_clients = Client.objects.count()
     total_services = Service.objects.count()
     total_orders = Order.objects.count()
@@ -293,8 +345,11 @@ def about(request):
 
 
 # CREATE - Client
+@login_required
 def client_create(request):
     """Створення нового клієнта"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може створювати клієнта")
     form = ClientForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -310,9 +365,12 @@ def client_create(request):
 
 
 # UPDATE - Client
+@login_required
 def client_update(request, client_id):
     """Редагування клієнта"""
     client = get_object_or_404(Client, id=client_id)
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Редагування клієнта може тільки персонал")
     form = ClientForm(request.POST or None, instance=client)
 
     if request.method == "POST" and form.is_valid():
@@ -329,6 +387,8 @@ def client_update(request, client_id):
 
 
 # DELETE - Client
+@login_required
+@user_passes_test(lambda u: u.groups.filter(name='Managers').exists() or u.is_superuser)
 def client_delete(request, client_id):
     """Видалення клієнта"""
     client = get_object_or_404(Client, id=client_id)
@@ -346,8 +406,11 @@ def client_delete(request, client_id):
 
 
 # CREATE - Service
+@login_required
 def service_create(request):
     """Створення нової послуги"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може створювати нову послугу")
     form = ServiceForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -363,8 +426,11 @@ def service_create(request):
 
 
 # UPDATE - Service
+@login_required
 def service_update(request, service_id):
     """Редагування послуги"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може редагувати послугу")
     service = get_object_or_404(Service, id=service_id)
     form = ServiceForm(request.POST or None, instance=service)
 
@@ -382,8 +448,11 @@ def service_update(request, service_id):
 
 
 # DELETE - Service
+@login_required
 def service_delete(request, service_id):
     """Видалення послуги"""
+    if not request.user.is_superuser and not request.user.groups.filter(name='Managers').exists():
+        return HttpResponseForbidden("Доступ заборонено")
     service = get_object_or_404(Service, id=service_id)
 
     if request.method == "POST":
@@ -399,8 +468,11 @@ def service_delete(request, service_id):
 
 
 # CREATE - Inventory
+@login_required
 def inventory_create(request):
     """Створення нового товару"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може створювати новий товар")
     form = InventoryForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
@@ -416,8 +488,11 @@ def inventory_create(request):
 
 
 # UPDATE - Inventory
+@login_required
 def inventory_update(request, inventory_id):
     """Редагування товару"""
+    if not request.user.is_staff:
+        return HttpResponseForbidden("Тільки персонал може редагувати товар")
     inventory = get_object_or_404(Inventory, id=inventory_id)
     form = InventoryForm(request.POST or None, instance=inventory)
 
@@ -435,8 +510,12 @@ def inventory_update(request, inventory_id):
 
 
 # DELETE - Inventory
+@login_required
+@user_passes_test(lambda u: u.groups.filter(name='Managers').exists() or u.is_superuser)
 def inventory_delete(request, inventory_id):
     """Видалення товару"""
+    if not request.user.is_superuser and not request.user.groups.filter(name='Managers').exists():
+        return HttpResponseForbidden("Тільки адмін і менеджери можуть видаляти товар")
     inventory = get_object_or_404(Inventory, id=inventory_id)
 
     if request.method == "POST":
@@ -487,7 +566,7 @@ def profile(request):
 def my_orders(request):
     """Мої замовлення"""
     orders = Order.objects.filter(created_by=request.user).order_by(
-        "-date", "-appointment_time")
+        "-date", "-appointment_time", "-id")
 
     context = {
         "title": "Мої замовлення",
@@ -612,3 +691,8 @@ class OrderViewSet(viewsets.ModelViewSet):
         order.save()
         serializer = self.get_serializer(order)
         return Response(serializer.data)
+
+
+def custom_404(request, exception):
+    """Кастомна сторінка 404"""
+    return render(request, "404.html", status=404)

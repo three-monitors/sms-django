@@ -28,3 +28,4 @@ urlpatterns = [
          name="swagger-ui"),
     path("api/token/", obtain_auth_token, name="api_token"),
 ]
+handler404 = "core.views.custom_404"

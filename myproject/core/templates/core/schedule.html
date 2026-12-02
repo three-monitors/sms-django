@@ -3,37 +3,41 @@
 {% block content %}
     <h1>{{ title }}</h1>
     {% if orders %}
-        <table>
-            <tr>
-                <th>ID</th>
-                <th>Дата</th>
-                <th>Час</th>
-                <th>Клієнт</th>
-                <th>Послуга</th>
-                <th>Статус</th>
-            </tr>
-            {% for order in orders %}
+        <table class="sortable">
+            <thead>
                 <tr>
-                    <td>{{ order.id }}</td>
-                    <td>{{ order.date }}</td>
-                    <td>
-                        {% if order.appointment_time %}
-                            {{ order.appointment_time|time:"H:i" }} – {{ order.end_time|time:"H:i" }}
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
-                    <td>{{ order.client.name }}</td>
-                    <td>
-                        {% for service in order.service.all %}
-                            {{ service.name }}{% if not forloop.last %}, {% endif %}
-                        {% empty %}
-                            Немає послуг
-                        {% endfor %}
-                    </td>
-                    <td>{{ order.get_status_display }}</td>
+                    <th>ID</th>
+                    <th>Дата</th>
+                    <th>Час</th>
+                    <th>Клієнт</th>
+                    <th>Послуга</th>
+                    <th>Статус</th>
                 </tr>
-            {% endfor %}
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.date }}</td>
+                        <td>
+                            {% if order.appointment_time %}
+                                {{ order.appointment_time|time:"H:i" }} – {{ order.end_time|time:"H:i" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ order.client.name }}</td>
+                        <td>
+                            {% for service in order.service.all %}
+                                {{ service.name }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                Немає послуг
+                            {% endfor %}
+                        </td>
+                        <td>{{ order.get_status_display }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
         </table>
     {% else %}
         <p>Немає записів.</p>

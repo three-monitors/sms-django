@@ -19,29 +19,33 @@
     </div>
     <a href="{% url 'client_create' %}" class="status-button add-button">+ Додати клієнта</a>
     {% if clients %}
-        <table>
-            <tr>
-                <th>ID</th>
-                <th>Ім'я</th>
-                <th>Телефон</th>
-                <th>Email</th>
-                <th>Замовлень</th>
-                <th>Дії</th>
-            </tr>
-            {% for client in clients %}
+        <table class="sortable">
+            <thead>
                 <tr>
-                    <td>{{ client.id }}</td>
-                    <td>{{ client.name }}</td>
-                    <td>{{ client.phone }}</td>
-                    <td>{{ client.email }}</td>
-                    <td>{{ client.orders.count }}</td>
-                    <td>
-                        <a href="{% url 'client_detail' client.id %}">Переглянути</a> |
-                        <a href="{% url 'client_update' client.id %}">Редагувати</a> |
-                        <a href="{% url 'client_delete' client.id %}">Видалити</a>
-                    </td>
+                    <th>ID</th>
+                    <th>Ім'я</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Замовлень</th>
+                    <th>Дії</th>
                 </tr>
-            {% endfor %}
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td>{{ client.id }}</td>
+                        <td>{{ client.name }}</td>
+                        <td>{{ client.phone }}</td>
+                        <td>{{ client.email }}</td>
+                        <td>{{ client.orders.count }}</td>
+                        <td>
+                            <a href="{% url 'client_detail' client.id %}">Переглянути</a> |
+                            <a href="{% url 'client_update' client.id %}">Редагувати</a> |
+                            <a href="{% url 'client_delete' client.id %}">Видалити</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
         </table>
     {% else %}
         <p>Немає клієнтів.</p>

@@ -12,15 +12,19 @@
         <a href="{% url 'client_orders' client.id %}">Замовлення клієнта</a>
     </div>
     {% if orders %}
-        <table>
-            <tr>
-                <th>Кількість замовлень</th>
-                <th>Сума замовлень, грн.</th>
-            </tr>
-            <tr>
-                <td>{{ orders_count }}</td>
-                <td>{{ orders_total|floatformat:2 }}</td>
-            </tr>
+        <table class="sortable">
+            <thead>
+                <tr>
+                    <th>Кількість замовлень</th>
+                    <th>Сума замовлень, грн.</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ orders_count }}</td>
+                    <td>{{ orders_total|floatformat:2 }}</td>
+                </tr>
+            </tbody>
         </table>
     {% else %}
         <p>Немає замовлень.</p>

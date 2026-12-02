@@ -14,12 +14,11 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Завантаження змінних середовища з .env
-load_dotenv()
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Завантаження змінних середовища з .env
+load_dotenv(os.path.join(BASE_DIR.parent, '.env'))
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -29,9 +28,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DEBUG", "false").lower() in {
+DEBUG = os.environ.get("DEBUG", "false").strip().lower() in {
     "1", "true", "yes", "on"
 }
+# DEBUG = os.environ.get("DEBUG", "0") == "1"
+# USE_HTTPS = os.environ.get('USE_HTTPS', '0') == '1'
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS").split(',')
 
@@ -192,6 +193,7 @@ SPECTACULAR_SETTINGS = {
 }
 
 # Production security settings
+# if not DEBUG and USE_HTTPS:
 if not DEBUG:
     # Cookie сесії передається лише через HTTPS
     SESSION_COOKIE_SECURE = True
@@ -200,14 +202,14 @@ if not DEBUG:
     # CSRF-токен передається лише через HTTPS
     CSRF_COOKIE_SECURE = True
     # Автоматичне перенаправлення HTTP-запитів на HTTPS
-    SECURE_SSL_REDIRECT = True
+    # SECURE_SSL_REDIRECT = True
     # Браузер запам'ятовує, що сайт потрібно відкривати тільки через HTTPS
-    SECURE_HSTS_SECONDS = 3600
+    # SECURE_HSTS_SECONDS = 3600
     # Дозволяє додати домен до preload-списку браузерів, не обов’язковий для роботи HTTPS
     # SECURE_HSTS_PRELOAD = True
     # HSTS застосовується до всіх піддоменів
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     # Вмикає браузерний фільтр XSS
-    SECURE_BROWSER_XSS_FILTER = True
+    # SECURE_BROWSER_XSS_FILTER = True
     # Забороняє браузеру вгадувати MIME-типи файлів
-    SECURE_CONTENT_TYPE_NOSNIFF = True
+    # SECURE_CONTENT_TYPE_NOSNIFF = True

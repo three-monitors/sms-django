@@ -36,10 +36,7 @@
                {% if current == 'profile' %}class="active"{% endif %}>Профіль</a>
             <a href="{% url 'my_orders' %}"
                {% if current == 'my_orders' %}class="active"{% endif %}>Мої замовлення</a>
-            <form method="post" action="{% url 'logout' %}">
-               {% csrf_token %}
-               <button type="submit" class="status-button">Вийти</button>
-            </form>
+            <a href="{% url 'logout' %}" class="status-button">Вийти</a>
          {% else %}
             <a href="{% url 'register' %}"
                {% if current == 'register' %}class="active"{% endif %}>Реєстрація</a>

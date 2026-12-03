@@ -249,3 +249,70 @@ gunicorn myproject.wsgi:application --bind 0.0.0.0:8000
 # Запуск через waitress (Windows)
 pip install waitress
 waitress-serve --port=8000 myproject.wsgi:application
+
+
+# Beauty Clinic — Django Система
+ 
+Система управління салоном краси на Django.
+ 
+## 🚀 Production Deploy
+ 
+Сайт розгорнуто на: https://sms-django-xvu9.onrender.com
+ 
+### Інфраструктура
+- **Database:** PostgreSQL (Neon)
+- **Hosting:** Render
+- **Static Files:** Whitenoise
+ 
+### Environment Variables (для деплою)
+```env
+DJANGO_SECRET_KEY=your-secret-key
+DEBUG=0
+ALLOWED_HOSTS=sms-django-xvu9.onrender.com
+DATABASE_URL=postgres://user:password@ep-...aws.neon.tech/neondb?sslmode=require
+CSRF_TRUSTED_ORIGINS=https://sms-django-xvu9.onrender.com
+USE_HTTPS=1
+```
+
+## Інструкція деплою на Render
+1. Створіть PostgreSQL базу на Neon
+2. Створіть Web Service на Render
+3. Root Directory: myproject
+4. Build Command: pip install -r /opt/render/project/src/requirements.5. txt && python manage.py collectstatic --noinput
+6. Start Command: gunicorn myproject.wsgi:application --bind 0.0.0.0:$PORT
+7. Додайте Environment Variables
+
+📦 Локальна установка
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+cd myproject
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+
+🔐 Права доступу
+Клієнти (CRUD)	✅	✅	✅	❌
+Послуги (CRUD)	✅	✅	✅	✅ (тільки перегляд)
+Замовлення (CRUD)	✅	✅	✅	✅ (тільки свої)
+Інвентар (CRUD)	✅	✅	✅	❌
+Видалення	✅	✅	❌
+
+🛡️ Безпека
+Секрети в .env (не в git)
+CSRF-захист у всіх формах
+Production security при DEBUG=0
+PostgreSQL з SSL
+Secure cookies та HTTPS
+
+🌐 REST API
+API доступний за адресою: /api/
+Swagger UI: /api/docs/
+Authentication: Token auth (POST /api/token/)
+
+🧪 Тести
+cd myproject
+pytest -v
+
+📞 Контакти
+Проєкт створено в рамках навчального курсу Django.

@@ -60,6 +60,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     # Налаштування безпеки (HTTPS, HSTS, SSL redirect)
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -143,11 +144,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Media files (for uploads, if needed)
 MEDIA_URL = 'media/'
@@ -210,14 +212,14 @@ if not DEBUG:
     # CSRF-токен передається лише через HTTPS
     CSRF_COOKIE_SECURE = True
     # Автоматичне перенаправлення HTTP-запитів на HTTPS
-    # SECURE_SSL_REDIRECT = True
+    SECURE_SSL_REDIRECT = True
     # Браузер запам'ятовує, що сайт потрібно відкривати тільки через HTTPS
-    # SECURE_HSTS_SECONDS = 3600
+    SECURE_HSTS_SECONDS = 3600
     # Дозволяє додати домен до preload-списку браузерів, не обов’язковий для роботи HTTPS
     # SECURE_HSTS_PRELOAD = True
     # HSTS застосовується до всіх піддоменів
     # SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     # Вмикає браузерний фільтр XSS
-    # SECURE_BROWSER_XSS_FILTER = True
+    SECURE_BROWSER_XSS_FILTER = True
     # Забороняє браузеру вгадувати MIME-типи файлів
-    # SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
